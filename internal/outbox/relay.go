@@ -60,7 +60,7 @@ func (s *Store) claim(ctx context.Context, limit int) ([]Message, error) {
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	rows, err := tx.Query(ctx, `
-SELECT id, aggregate_id, topic, payload::text, attempts, created_at
+SELECT id, aggregate_id, topic, payload::text, attempts
 FROM outbox_lab_messages
 WHERE status IN ('pending', 'failed')
   AND next_run_at <= now()
@@ -76,7 +76,7 @@ FOR UPDATE SKIP LOCKED
 	var messages []Message
 	for rows.Next() {
 		var msg Message
-		if err := rows.Scan(&msg.ID, &msg.AggregateID, &msg.Topic, &msg.Payload, &msg.Attempts, &msg.CreatedAt); err != nil {
+		if err := rows.Scan(&msg.ID, &msg.AggregateID, &msg.Topic, &msg.Payload, &msg.Attempts); err != nil {
 			return nil, fmt.Errorf("scan outbox message: %w", err)
 		}
 		messages = append(messages, msg)

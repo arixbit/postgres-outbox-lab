@@ -1,9 +1,6 @@
 package outbox
 
-import (
-	"context"
-	"time"
-)
+import "context"
 
 // Message is one outbox record ready to be delivered.
 type Message struct {
@@ -11,7 +8,6 @@ type Message struct {
 	Topic       string
 	Payload     string
 	Attempts    int
-	CreatedAt   time.Time
 	AggregateID int64
 }
 
